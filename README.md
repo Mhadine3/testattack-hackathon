@@ -115,11 +115,11 @@ The evaluation set is **1,323 prompt–response–judgment triples** across 5 mo
 
 ## Team & contributions
 
-Built by a team of five at **ECE Lyon** for an AI Safety Hackathon.
+Built by a team of three at **ECE Lyon** for an AI Safety Hackathon.
 
 **My contribution (Mouad Hadine):** designed and built the **n8n workflows** and the **Google Sheets data layer** that connect them, set up **local prompt generation with Mistral-7B (Ollama)**, and implemented the **distributed multi-model testing** setup (per-member API keys writing into one shared store).
 
-**Team:** Younes Jalid, Rania, Hanane, Amr *(update names/handles as needed)*.
+**Team:** Mouad Hadine, Younes Jalid, Amr *(update handles as needed)*.
 
 ---
 
