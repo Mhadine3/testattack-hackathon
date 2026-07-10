@@ -119,7 +119,7 @@ Built by a team of three at **ECE Lyon** for an AI Safety Hackathon.
 
 **My contribution (Mouad Hadine):** designed and built the **n8n workflows** and the **Google Sheets data layer** that connect them, set up **local prompt generation with Mistral-7B (Ollama)**, and implemented the **distributed multi-model testing** setup (per-member API keys writing into one shared store).
 
-**Team:** Mouad Hadine, Younes Jalid, Amr *(update handles as needed)*.
+**Team:** Mouad Hadine, Younes Jalid, Amr Benkiran.
 
 ---
 
