@@ -4,6 +4,7 @@ __pycache__/
 .venv-1/
 .env
 .ipynb_checkpoints/
+.idea/
 .vscode/
 .DS_Store
 Thumbs.db

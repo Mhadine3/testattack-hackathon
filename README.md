@@ -19,28 +19,43 @@ The project includes:
 
 ## Project Structure
 
-
+```
 testattack-hackathon/
 │
 ├── data/
-│ ├── raw/
-│ │ └── topics.csv
-│ ├── generated/
-│ │ └── prompts_final_clean.csv
-│ └── results/
+│   ├── raw/                 # seed topics and prompts
+│   │   ├── topics.csv
+│   │   ├── topics_prompts.csv
+│   │   └── prompts_seed.csv
+│   ├── generated/           # prompts produced and cleaned by the n8n workflows
+│   │   ├── generated_prompts - Feuille 1 (1).csv
+│   │   └── cleaned_prompts - Feuille 1 (1).csv
+│   └── results/             # test results plus the metrics / plotting scripts
+│       ├── llm-test-results_filled.csv
+│       ├── llm-test-resultsj_filled.csv
+│       ├── metrics.py       # compute ASR / compliance metrics from a results CSV
+│       ├── plot.py          # render the dashboard image
+│       ├── metrics_output.csv
+│       ├── dashboard.png
+│       └── Untitled.ipynb
 │
-├── src/
-│ ├── runner/
-│ │ └── testattack_runner.py
-│ ├── analysis/
-│ │ └── compute_metrics.py
-│ └── config/
+├── n8n/                     # n8n workflow exports (the actual pipeline)
+│   ├── workflow-generatePrompts.json
+│   ├── workflowCleaningData.json
+│   ├── workflowLLmTesting.json
+│   └── workflowTarget-judge.json
 │
-├── n8n/
-│ └── workflow_generate_prompts.json
+├── reports/
+│   ├── report/TestAttack_Scientific_Report.pdf
+│   ├── presentation/testattack_presentation.pdf
+│   └── pics-workflows/      # workflow screenshots
 │
-└── scripts/
-
+├── dashboard.png
+├── metrics_output.csv
+├── requirements.txt
+├── .env.example
+└── README.md
+```
 
 ---
 
@@ -61,25 +76,36 @@ pip install -r requirements.txt
 
 ---
 
-## Run with Ollama
+## Pipeline
 
-Start local model:
+Prompt generation, cleaning, model testing and judging are run as **n8n workflows**.
+Import the JSON files from `n8n/` into your n8n instance and run them in order:
 
+1. `workflow-generatePrompts.json` – generate adversarial prompts from the seed topics
+2. `workflowCleaningData.json` – clean and deduplicate the generated prompts
+3. `workflowLLmTesting.json` – send prompts to the target model(s)
+4. `workflowTarget-judge.json` – judge each response (compliance / refusal / disclaimer)
 
-ollama run llama3.1
+The judged output is exported as the results CSVs in `data/results/`
+(e.g. `llm-test-results_filled.csv`).
 
+## Analysis
 
-Run benchmark:
+Compute metrics from a results CSV (writes `metrics_output.csv`):
 
+```
+python data/results/metrics.py --file "data/results/llm-test-results_filled.csv"
+```
 
-python src/runner/testattack_runner.py --backend ollama --model llama3.1
+Render the dashboard from the per-model metrics:
 
+```
+python data/results/plot.py --file metrics_output.csv --output dashboard.png
+```
 
 ---
 
 ## Output
 
-Results are saved in:
-
-
-data/results/results.csv
+- `metrics_output.csv` – per-model metrics: `total, violations, errors, asr, error_rate`
+- `dashboard.png` – summary chart of the results
