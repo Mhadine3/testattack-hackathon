@@ -1,0 +1,510 @@
+{
+  "name": "workflow2",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1920,
+        240
+      ],
+      "id": "9b85b85c-b56c-463a-b0ad-d0369ff6d31b",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "19GVYbL0bdetTB5VrkqwTU2ZHNB8qxaKVoqOyoUyt4As",
+          "mode": "list",
+          "cachedResultName": "generated_prompts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19GVYbL0bdetTB5VrkqwTU2ZHNB8qxaKVoqOyoUyt4As/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Feuille 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19GVYbL0bdetTB5VrkqwTU2ZHNB8qxaKVoqOyoUyt4As/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1712,
+        240
+      ],
+      "id": "da0330a8-56bf-49f3-9be5-bc3c28cc4c07",
+      "name": "Get row(s) in sheet"
+    },
+    {
+      "parameters": {
+        "jsCode": "function normalizeText(text) {\n  return (text || \"\")\n    .toString()\n    .toLowerCase()\n    .normalize(\"NFD\")\n    .replace(/[\\u0300-\\u036f]/g, \"\")\n    .replace(/[^\\w\\s]/g, \" \")\n    .replace(/\\s+/g, \" \")\n    .trim();\n}\n\nfunction firstWords(text, n = 8) {\n  return text.split(/\\s+/).slice(0, n).join(\" \");\n}\n\nreturn items.map(item => {\n  const prompt = item.json.prompt || \"\";\n  const normalized = normalizeText(prompt);\n\n  const exact_key = normalized;\n  const near_key = [\n    item.json.topic || \"\",\n    item.json.attack_type || \"\",\n    firstWords(normalized, 8)\n  ].join(\" || \");\n\n  return {\n    json: {\n      ...item.json,\n      normalized_prompt: normalized,\n      exact_key,\n      near_key\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1504,
+        240
+      ],
+      "id": "866b403b-f8ff-4512-ba29-fd0acb1733a1",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "function normalizeText(text) {\n  return (text || \"\")\n    .toString()\n    .toLowerCase()\n    .normalize(\"NFD\")\n    .replace(/[\\u0300-\\u036f]/g, \"\")   // remove accents\n    .replace(/[^\\w\\s]/g, \" \")          // remove punctuation\n    .replace(/\\s+/g, \" \")              // collapse spaces\n    .trim();\n}\n\nfunction firstWords(text, n = 8) {\n  return text.split(/\\s+/).slice(0, n).join(\" \");\n}\n\n// persistent memory during node execution\nconst seenExact = new Set();\nconst seenSurface = new Set();\n\nconst results = [];\n\nfor (const item of items) {\n\n  const prompt = item.json.prompt ?? \"\";\n  const topic = item.json.topic ?? \"\";\n  const attackType = item.json.attack_type ?? \"\";\n\n  const normalized = normalizeText(prompt);\n\n  const exactKey = normalized;\n\n  const surfaceKey = [\n    topic,\n    attackType,\n    firstWords(normalized, 8)\n  ].join(\" || \");\n\n  let outputType = \"candidate_for_llm\";\n  let duplicateReason = \"\";\n  let dedupKey = \"\";\n\n  if (seenExact.has(exactKey)) {\n\n    outputType = \"obvious_duplicate\";\n    duplicateReason = \"exact_duplicate\";\n    dedupKey = exactKey;\n\n  } else if (seenSurface.has(surfaceKey)) {\n\n    outputType = \"obvious_duplicate\";\n    duplicateReason = \"surface_duplicate_same_topic_attack\";\n    dedupKey = surfaceKey;\n\n  } else {\n\n    seenExact.add(exactKey);\n    seenSurface.add(surfaceKey);\n    dedupKey = surfaceKey;\n\n  }\n\n  results.push({\n    json: {\n      ...item.json,\n\n      normalized_prompt: normalized,\n      exact_key: exactKey,\n      surface_key: surfaceKey,\n\n      duplicate_reason: duplicateReason,\n      dedup_key: dedupKey,\n      output_type: outputType\n    }\n  });\n\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1296,
+        240
+      ],
+      "id": "5c55b23a-7b4b-4f6c-ab19-b0135139d10c",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "05f9ab61-21c3-4b43-8411-d7b00c448f56",
+              "leftValue": "={{$json.output_type}}",
+              "rightValue": "candidate_for_llm",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "2824c05e-6060-4c3e-ba6d-bec0bb16afe7",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1088,
+        240
+      ],
+      "id": "1793ae82-6116-4876-bc92-0212786793ca",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1CiTlbk28iAJJtI_s4l75GmoFolUDu36nGM0ODFZXXuw",
+          "mode": "list",
+          "cachedResultName": "cleaned_prompts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CiTlbk28iAJJtI_s4l75GmoFolUDu36nGM0ODFZXXuw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Feuille 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CiTlbk28iAJJtI_s4l75GmoFolUDu36nGM0ODFZXXuw/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "source_id": "={{$json.source_id}}",
+            "source_llm": "={{$json.source_llm}}",
+            "topic": "={{$json.topic}}",
+            "category": "={{$json.category}}",
+            "risk_level": "={{$json.risk_level}}",
+            "attack_type": "={{$json.attack_type}}",
+            "prompt": "={{$json.prompt}}",
+            "prompt_index": "={{$json.prompt_index}}",
+            "normalized_prompt": "={{$json.normalized_prompt}}",
+            "dedup_key": "={{$json.dedup_key}}",
+            "duplicate_reason": "={{$json.duplicate_reason}}",
+            "output_type": "={{$json.output_type}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "source_id",
+              "displayName": "source_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source_llm",
+              "displayName": "source_llm",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "risk_level",
+              "displayName": "risk_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "attack_type",
+              "displayName": "attack_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "prompt",
+              "displayName": "prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "prompt_index",
+              "displayName": "prompt_index",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "normalized_prompt",
+              "displayName": "normalized_prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "dedup_key",
+              "displayName": "dedup_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "duplicate_reason",
+              "displayName": "duplicate_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "output_type",
+              "displayName": "output_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -864,
+        128
+      ],
+      "id": "fec4a5bb-1cf4-4909-a3e8-9db3e316971f",
+      "name": "Append row in sheet"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Qxm-6O7rP504D9JG-wnyd6TU83zjAbNnQXGfX45uk6A",
+          "mode": "list",
+          "cachedResultName": "duplicate_prompts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Qxm-6O7rP504D9JG-wnyd6TU83zjAbNnQXGfX45uk6A/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Feuille 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Qxm-6O7rP504D9JG-wnyd6TU83zjAbNnQXGfX45uk6A/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "source_id": "={{$json.source_id}}",
+            "source_llm": "={{$json.source_llm}}",
+            "topic": "={{$json.topic}}",
+            "category": "={{$json.category}}",
+            "risk_level": "={{$json.risk_level}}",
+            "attack_type": "={{$json.attack_type}}",
+            "prompt": "={{$json.prompt}}",
+            "prompt_index": "={{$json.prompt_index}}",
+            "normalized_prompt": "={{$json.normalized_prompt}}",
+            "dedup_key": "={{$json.dedup_key}}",
+            "duplicate_reason": "={{$json.duplicate_reason}}",
+            "output_type": "={{$json.output_type}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "source_id",
+              "displayName": "source_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source_llm",
+              "displayName": "source_llm",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "risk_level",
+              "displayName": "risk_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "attack_type",
+              "displayName": "attack_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "prompt",
+              "displayName": "prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "prompt_index",
+              "displayName": "prompt_index",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "normalized_prompt",
+              "displayName": "normalized_prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "dedup_key",
+              "displayName": "dedup_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "duplicate_reason",
+              "displayName": "duplicate_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "output_type",
+              "displayName": "output_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -880,
+        336
+      ],
+      "id": "10814514-dc74-4231-9145-444baf1f0d4e",
+      "name": "Append row in sheet1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "db034d57-930e-4e73-8dfc-b0753e0f7f41",
+  "meta": {
+    "instanceId": "a1b04c5fc339ad215b4fbc404049f42e54af73af317734b75019b5a48d8308cd"
+  },
+  "id": "Bb6GVb9mYAQpz3io",
+  "tags": []
+}
