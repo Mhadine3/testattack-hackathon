@@ -10,3 +10,10 @@ __pycache__/
 Thumbs.db
 metrics_output.csv
 dashboard.png
+
+__pycache__/
+data/pilot/
+# Raw model answers stay local; results_public.csv is the shareable copy
+data/results_v2/3_responses.csv
+data/results_v2/4_results.csv
+data/results_v2/human_review.csv
