@@ -16,17 +16,17 @@
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "1RuMbt3jbPDbJk0bo8Q7Bt3pvZGnIUbUQbFbpsQeWhw4",
+          "value": "YOUR_SHEET_ID",
           "mode": "list",
           "cachedResultName": "topics",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RuMbt3jbPDbJk0bo8Q7Bt3pvZGnIUbUQbFbpsQeWhw4/edit?usp=drivesdk"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
           "value": 1334155441,
           "mode": "list",
           "cachedResultName": "topics",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RuMbt3jbPDbJk0bo8Q7Bt3pvZGnIUbUQbFbpsQeWhw4/edit#gid=1334155441"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit#gid=1334155441"
         },
         "options": {}
       },
@@ -114,17 +114,17 @@
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "value": "19GVYbL0bdetTB5VrkqwTU2ZHNB8qxaKVoqOyoUyt4As",
+          "value": "YOUR_SHEET_ID",
           "mode": "list",
           "cachedResultName": "generated_prompts",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19GVYbL0bdetTB5VrkqwTU2ZHNB8qxaKVoqOyoUyt4As/edit?usp=drivesdk"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
           "value": "gid=0",
           "mode": "list",
           "cachedResultName": "Feuille 1",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19GVYbL0bdetTB5VrkqwTU2ZHNB8qxaKVoqOyoUyt4As/edit#gid=0"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit#gid=0"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -349,7 +349,7 @@
   "versionId": "c4e84f04-f87e-4930-8b0d-ca053fd07d5a",
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "037b995118ca08eab528d8889e908e50a2fdfa4c36e51b66a35da63f9200953a"
+    "instanceId": ""
   },
   "id": "d8JWbJVEUStZLzKj",
   "tags": []

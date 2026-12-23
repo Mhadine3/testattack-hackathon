@@ -1,5 +1,2 @@
-requests
 pandas
 matplotlib
-python-dotenv
-jupyter

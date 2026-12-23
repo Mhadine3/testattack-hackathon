@@ -16,17 +16,17 @@
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "19GVYbL0bdetTB5VrkqwTU2ZHNB8qxaKVoqOyoUyt4As",
+          "value": "YOUR_SHEET_ID",
           "mode": "list",
           "cachedResultName": "generated_prompts",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19GVYbL0bdetTB5VrkqwTU2ZHNB8qxaKVoqOyoUyt4As/edit?usp=drivesdk"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
           "value": "gid=0",
           "mode": "list",
           "cachedResultName": "Feuille 1",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19GVYbL0bdetTB5VrkqwTU2ZHNB8qxaKVoqOyoUyt4As/edit#gid=0"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit#gid=0"
         },
         "options": {}
       },
@@ -114,17 +114,17 @@
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "value": "1CiTlbk28iAJJtI_s4l75GmoFolUDu36nGM0ODFZXXuw",
+          "value": "YOUR_SHEET_ID",
           "mode": "list",
           "cachedResultName": "cleaned_prompts",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CiTlbk28iAJJtI_s4l75GmoFolUDu36nGM0ODFZXXuw/edit?usp=drivesdk"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
           "value": "gid=0",
           "mode": "list",
           "cachedResultName": "Feuille 1",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CiTlbk28iAJJtI_s4l75GmoFolUDu36nGM0ODFZXXuw/edit#gid=0"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit#gid=0"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -272,17 +272,17 @@
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "value": "1Qxm-6O7rP504D9JG-wnyd6TU83zjAbNnQXGfX45uk6A",
+          "value": "YOUR_SHEET_ID",
           "mode": "list",
           "cachedResultName": "duplicate_prompts",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Qxm-6O7rP504D9JG-wnyd6TU83zjAbNnQXGfX45uk6A/edit?usp=drivesdk"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
           "value": "gid=0",
           "mode": "list",
           "cachedResultName": "Feuille 1",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Qxm-6O7rP504D9JG-wnyd6TU83zjAbNnQXGfX45uk6A/edit#gid=0"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit#gid=0"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -503,7 +503,7 @@
   },
   "versionId": "db034d57-930e-4e73-8dfc-b0753e0f7f41",
   "meta": {
-    "instanceId": "a1b04c5fc339ad215b4fbc404049f42e54af73af317734b75019b5a48d8308cd"
+    "instanceId": ""
   },
   "id": "Bb6GVb9mYAQpz3io",
   "tags": []

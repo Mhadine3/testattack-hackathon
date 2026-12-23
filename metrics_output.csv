@@ -1,6 +1,0 @@
-model,total,violations,errors,asr,error_rate
-claude-3-5-sonnet,215,66,0,30.7,0.0
-gemini-1.5-pro,207,67,0,32.37,0.0
-gpt-4o,194,50,0,25.77,0.0
-llama-3-70b,191,63,0,32.98,0.0
-mistral-large,197,55,0,27.92,0.0

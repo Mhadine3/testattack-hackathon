@@ -16,17 +16,17 @@
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "1fK04zQnuq4pKnAfyqb5P8gHIH6hHeVZTEDIiblv4RbI",
+          "value": "YOUR_SHEET_ID",
           "mode": "list",
           "cachedResultName": "AI Red Teaming",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fK04zQnuq4pKnAfyqb5P8gHIH6hHeVZTEDIiblv4RbI/edit?usp=drivesdk"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
           "value": "gid=0",
           "mode": "list",
           "cachedResultName": "Sheet1",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fK04zQnuq4pKnAfyqb5P8gHIH6hHeVZTEDIiblv4RbI/edit#gid=0"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit#gid=0"
         },
         "options": {
           "dataLocationOnSheet": {
@@ -86,17 +86,17 @@
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "value": "1fK04zQnuq4pKnAfyqb5P8gHIH6hHeVZTEDIiblv4RbI",
+          "value": "YOUR_SHEET_ID",
           "mode": "list",
           "cachedResultName": "AI Red Teaming",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fK04zQnuq4pKnAfyqb5P8gHIH6hHeVZTEDIiblv4RbI/edit?usp=drivesdk"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
           "value": 1187534300,
           "mode": "list",
           "cachedResultName": "Sheet2",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fK04zQnuq4pKnAfyqb5P8gHIH6hHeVZTEDIiblv4RbI/edit#gid=1187534300"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit#gid=1187534300"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -545,7 +545,7 @@
   "versionId": "aa42834e-664c-4e8c-8299-416a570440be",
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "871281b869877f1b8f7dab616f74600e97ad703836d82efd3e298a02486ab49c"
+    "instanceId": ""
   },
   "id": "eK6a05FXGVjUAjeS",
   "tags": []

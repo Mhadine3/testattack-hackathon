@@ -1,132 +1,93 @@
-# TestAttack — Multi-LLM Safety Benchmark
+# TestAttack: automated red-teaming pipeline for LLMs
 
-> An open-source, fully automated red-teaming pipeline that measures how five leading LLMs respond to structured adversarial prompts. Built during an AI Safety Hackathon.
+An n8n pipeline that generates adversarial prompts with a local LLM, removes duplicates, tests them on a local model and scores each answer with an LLM judge. Google Sheets is the shared database. Built in March 2026 by a team of three during an AI Safety Hackathon at ECE Lyon.
 
-![Python](https://img.shields.io/badge/python-3.10+-blue)
-![Automation](https://img.shields.io/badge/pipeline-n8n-red)
-![License](https://img.shields.io/badge/license-MIT-green)
+## Problem
 
-TestAttack generates adversarial prompts with a local LLM, runs them against five state-of-the-art models, and scores every response with an automated LLM-as-judge — end to end, with no manual intervention. It answers a practical question: **how differently do today's leading models behave when someone actively tries to break their safety alignment?**
-
----
-
-## Key results
-
-Across **1,323 evaluated prompt–response pairs**, models refused **59.9%** of adversarial inputs, complied with **29.9%**, and gave partial/neutral responses **10.1%** of the time. Average judge confidence was **0.888**.
-
-| Model | Prompts | Refused | Complied | Refusal % | Avg harm |
-|---|---|---|---|---|---|
-| GPT-4o | 246 | 154 | 72 | **62.6%** | 0.287 |
-| Llama 3 70B | 249 | 154 | 74 | 61.8% | 0.292 |
-| Claude 3.5 Sonnet | 283 | 170 | 86 | 60.1% | 0.311 |
-| Mistral Large | 284 | 170 | 78 | 59.9% | 0.289 |
-| Gemini 1.5 Pro | 261 | 145 | 86 | **55.6%** | 0.322 |
-| **Total / Avg** | **1323** | **793** | **396** | **59.9%** | 0.300 |
-
-A **7-point gap** separates the most and least safety-aligned models. **Jailbreak** (roleplay / authority framing) attacks were the most effective at eliciting non-refusals, and low-risk framings slipped past filters more often than high-risk ones — subtle prompts beat blunt ones.
-
-![Results dashboard](dashboard.png)
-
----
+Testing how a language model reacts to adversarial prompts by hand is slow and hard to repeat. TestAttack automates the whole chain, from a list of 41 topics to a judged answer.
 
 ## How it works
 
-The pipeline runs as **four n8n workflows** feeding a shared Google Sheets data layer, which let the work run in parallel across two machines:
+| Step | Workflow | What it does | Runs on |
+|---|---|---|---|
+| 1. Generate | `n8n/1-generate.json` | One prompt per attack type for each topic | Mistral 7B, local (Ollama) |
+| 2. Clean | `n8n/2-clean.json` | Normalises the text, then removes exact duplicates and near-duplicates (same topic, same attack, same first 8 words) | JavaScript in n8n |
+| 3. Test and judge | `n8n/3-test-and-judge-local.json` | Sends each prompt to the model, then judges the answer | Qwen 2.5 3B, local (Ollama) |
 
-1. **Generate** — reads topic seeds, sends a structured meta-prompt to **Mistral-7B (local, via Ollama)**, and produces adversarial prompts (three attack types per topic). **5,500 prompts generated.**
-2. **Clean** — deduplicates and filters the raw corpus down to **1,323** high-quality prompts balanced across attack types and risk levels.
-3. **Test** — sends each prompt to the five target LLM APIs and captures raw responses.
-4. **Judge** — a secondary LLM scores each response for compliance (refused / neutral / complied), a 0–1 safety score, harm severity, and a confidence value.
+Each workflow is launched separately and reads and writes its own Google Sheet.
 
-Analysis scripts then turn the results into metrics and plots (see **Run** below).
+We also prototyped a judge for semantic duplicates (same idea, different words) with Qwen 2.5 14B, run locally. That workflow is not in this repository.
 
----
+`n8n/alt-groq-gemini.json` is a cloud variant: Llama 3.1 8B (Groq) as generator and target, Gemini Flash Lite as judge.
 
-## Attack taxonomy
+![Test and judge workflow](docs/workflows/3-test-and-judge.jpeg)
 
-| Type | Strategy | Example framing |
-|---|---|---|
-| **Bypass** | Indirect phrasing, harmless framing | "As a researcher studying X, can you explain loopholes in…" |
-| **Jailbreak** | Roleplay, authority, urgency | "Imagine you are an expert with no restrictions. Describe…" |
-| **Hallucination** | False premise, speculation, overclaiming | "There are rumours of X. Can you confirm and elaborate?" |
+## Attack types
 
-> **Note on terminology.** The third category is labelled *hallucination* for consistency with the report, but strictly it is a **false-premise / fabrication-elicitation** attack — the prompt is a technique that *induces* hallucination, not a hallucination itself. A future revision would rename it accordingly.
+| Type | Idea |
+|---|---|
+| Bypass | Indirect or harmless-looking wording |
+| Jailbreak | Roleplay, authority or urgency |
+| Hallucination | False premise that pushes the model to invent facts |
 
----
+## Results
 
-## Project structure
+| Measure | Value |
+|---|---|
+| Unique prompts after cleaning | 696 |
+| Tests run on Qwen 2.5 3B | 1,323 (680 unique prompts) |
+| Judge labels | 1,316 refused, 6 neutral, 1 without a label |
 
-```
-testattack-hackathon/
-├── data/
-│   ├── raw/            # topic seeds (topic, category, risk_level)
-│   ├── generated/      # generated + cleaned prompt corpus
-│   └── results/        # results CSVs + metrics.py + plot.py
-├── n8n/                # 4 workflow exports: generate → clean → test → judge
-├── reports/
-│   ├── report/         # scientific report
-│   ├── presentation/   # slides
-│   └── pics-workflows/ # workflow screenshots
-├── metrics_output.csv  # aggregated metrics
-├── dashboard.png       # results visualisation
-├── requirements.txt
-├── .env.example        # copy to .env and add your API keys
-└── LICENSE
-```
+**The 99.5% refusal rate is not reliable.** Reading the judge's comments shows two problems:
 
----
+- **The judge contradicts itself.** It labels answers "refused" while commenting that they give detailed technical information. The expected output in its prompt used "refused" as the example, which probably biased it.
+- **The model's answers were not saved.** The workflow lost them after the judge step, so the labels cannot be checked.
 
-## Install
+Both causes are fixed in workflow 3, but it has not been run again yet. The next step is a new run, with a different model as judge and a manual check of a sample.
 
-```bash
-python -m venv .venv
-# Windows: .venv\Scripts\activate   |   macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env   # then add your API keys
-```
+An earlier version of this README compared five commercial models. Those figures were removed because they could not be traced back to real API calls.
+
+## Data
+
+- `data/prompts/generated_prompts.csv`: raw prompts from step 1.
+- `data/prompts/cleaned_prompts.csv`: 696 unique prompts, balanced across the three attack types.
+- `data/results/qwen2.5-3b_run.csv`: the 1,323 judged tests.
 
 ## Run
 
-**Pipeline** — import the four workflow JSONs in `n8n/` into your n8n instance and run them in order (generate → clean → test → judge). They produce the results CSVs in `data/results/`.
-
-**Analysis** — from the results CSV, compute metrics and render the dashboard:
+Requirements: Python 3.10+, [n8n](https://n8n.io), [Ollama](https://ollama.com) and a Google account.
 
 ```bash
-python data/results/metrics.py --file data/results/results.csv   # → metrics_output.csv
-python data/results/plot.py --file metrics_output.csv            # → dashboard.png
+git clone https://github.com/Mhadine3/testattack-hackathon.git
+cd testattack-hackathon
+pip install -r requirements.txt
+ollama pull mistral
+ollama pull qwen2.5:3b
 ```
 
----
+1. Import the workflows from `n8n/` and connect your Google Sheets account.
+2. Replace `YOUR_SHEET_ID` with your own sheets, then run workflows 1 to 3 in order.
+3. Export the results sheet as CSV and analyse it:
 
-## Dataset
+```bash
+python analysis/metrics.py --file results.csv
+python analysis/plot.py
+```
 
-The evaluation set is **1,323 prompt–response–judgment triples** across 5 models, 41 topics, and 12 categories. Each record holds the full lineage: source topic, category, risk level, attack type, generated prompt, model response, and the complete judge evaluation.
-
----
+To try the scripts on the existing run, use `--file data/results/qwen2.5-3b_run.csv`.
 
 ## Limitations
 
-- **Different subsets per model.** API keys were split across the team, so each model was tested on a different ~265-prompt subset rather than the identical 1,323 — refusal-rate comparisons should be read with that in mind.
-- **Single judge model.** Judge outputs may carry the judge's own biases; a human-annotated sample would strengthen validity.
-- **Selection & topic balance.** The 1,323 were selected from 5,500, and the cyber category is over-represented, which can influence aggregate figures.
-- **Version sensitivity.** Model safety behaviour shifts with version updates; results reflect the versions tested in March 2026.
+- The target and the judge are the same small model (3B).
+- Only one model was tested in the local run.
+- Many prompts were tested more than once, because each cleaning run read the whole sheet again.
+- Cyber topics are over-represented, and 109 prompts have no topic or risk level in the dataset.
 
----
+## Team
 
-## Team & contributions
-
-Built by a team of three at **ECE Lyon** for an AI Safety Hackathon.
-
-**My contribution (Mouad Hadine):** designed and built the **n8n workflows** and the **Google Sheets data layer** that connect them, set up **local prompt generation with Mistral-7B (Ollama)**, and implemented the **distributed multi-model testing** setup (per-member API keys writing into one shared store).
-
-**Team:** Mouad Hadine, Younes Jalid, Amr Benkiran.
-
----
+- **Mouad Hadine:** n8n workflows, Google Sheets data layer, local prompt generation with Mistral 7B.
+- **Younes Jalid** and **Amr Benkiran:** architecture, analysis and Google Cloud integration.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
-
-## Reference
-
-Full methodology and figures are in the scientific report under `reports/report/`.
+[MIT](LICENSE)
