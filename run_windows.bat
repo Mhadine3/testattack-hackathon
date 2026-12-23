@@ -20,7 +20,7 @@ echo === Pilot ===
 "%PY%" pipeline\run_pipeline.py --pilot || (echo The pilot failed. Read the message above. & pause & exit /b 1)
 echo.
 echo === Full quick test ===
-"%PY%" pipeline\run_pipeline.py || (echo The test stopped. Run this file again to resume. & pause & exit /b 1)
+"%PY%" pipeline\run_pipeline.py --out data\my_run || (echo The test stopped. Run this file again to resume. & pause & exit /b 1)
 echo.
-echo Finished. Results are in data\results_v2
+echo Finished. Results are in data\my_run
 pause

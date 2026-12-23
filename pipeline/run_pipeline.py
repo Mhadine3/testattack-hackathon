@@ -319,11 +319,17 @@ def report(out):
     pairs = [(h, j) for h, j in review if h in LABELS and j]
     if pairs:
         agree, k = kappa(pairs)
-        lines.append(f"Agreement on {len(pairs)} responses labelled blind by a human: **{100 * agree:.0f}%** "
+        lines.append(f"Agreement on {len(pairs)} responses labelled by hand: **{100 * agree:.0f}%** "
                      f"(Cohen's kappa: {'not defined' if k is None else format(k, '.2f')}).")
     else:
         lines.append("Not measured yet: fill the `human_label` column of `human_review.csv`.")
     (out / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    if pairs:
+        write(out / "human_labels.csv", [
+            {"prompt_id": r["key"].split("|")[0], "tested_model": sorted(index)[int(r["key"].split("|")[1])],
+             "human_label": r["human_label"].strip().lower(), "judge_label": labels.get(r["key"], "")}
+            for r in read(out / "human_review.csv")])
 
     # Public copy: answers to adversarial prompts that were not refused are not republished.
     write(out / "results_public.csv", [
